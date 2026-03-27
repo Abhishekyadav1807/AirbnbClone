@@ -2,8 +2,29 @@ const Listing = require("../models/listing");
 
 
 module.exports.index = async (req, res) => {
-    const allListings = await Listing.find({});
-    res.render("listings/index.ejs", { allListings });
+    let filter = {};
+    
+    // Search by title, location, or country
+    if (req.query.q && req.query.q.trim() !== "") {
+        const searchRegex = new RegExp(req.query.q.trim(), "i");
+        filter.$or = [
+            { title: searchRegex },
+            { location: searchRegex },
+            { country: searchRegex },
+        ];
+    }
+
+    // Filter by category
+    if (req.query.category && req.query.category.trim() !== "") {
+        filter.category = req.query.category;
+    }
+
+    const allListings = await Listing.find(filter);
+    res.render("listings/index.ejs", { 
+        allListings, 
+        searchQuery: req.query.q || "", 
+        activeCategory: req.query.category || "" 
+    });
 };
 
 module.exports.renderNewForm = (req, res) => {

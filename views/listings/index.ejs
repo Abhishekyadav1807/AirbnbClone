@@ -17,9 +17,20 @@
         opacity: 1;
         cursor: pointer;
     }
+
+    .filter.active{
+        opacity: 1;
+        border-bottom: 2px solid #222;
+        padding-bottom: 0.3rem;
+    }
     
     .filter p{
         font-size: 0.8rem;
+    }
+
+    .filter a{
+        text-decoration: none;
+        color: inherit;
     }
 
     .tax-info{
@@ -36,63 +47,113 @@
         display: flex;
         align-items: center;
     }
+
+    .no-results{
+        text-align: center;
+        padding: 3rem;
+        color: #717171;
+    }
+
+    .clear-filter{
+        display: inline-block;
+        margin-top: 1rem;
+        color: #fe424d;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .clear-filter:hover{
+        text-decoration: underline;
+    }
+
+    .search-info{
+        margin: 1rem 0;
+        color: #717171;
+    }
+
+    .search-info span{
+        color: #222;
+        font-weight: 600;
+    }
 </style>
     
      
     <div id="filters">
-        <div class="filter">
+        <div class="filter <%= activeCategory === 'Trending' ? 'active' : '' %>">
+            <a href="/listings?category=Trending">
             <div><i class="fa-solid fa-fire"></i></div>
             <p>Trending</p>
+            </a>
         </div>
 
-        <div class="filter">
+        <div class="filter <%= activeCategory === 'Rooms' ? 'active' : '' %>">
+            <a href="/listings?category=Rooms">
             <div><i class="fa-solid fa-bed"></i></div>
             <p>Rooms</p>
+            </a>
         </div>
 
-        <div class="filter">
+        <div class="filter <%= activeCategory === 'Iconic Cities' ? 'active' : '' %>">
+            <a href="/listings?category=Iconic Cities">
             <div><i class="fa-solid fa-mountain-city"></i></div>
             <p>Iconic Cities</p>
+            </a>
         </div>
 
-        <div class="filter">
+        <div class="filter <%= activeCategory === 'Mountain' ? 'active' : '' %>">
+            <a href="/listings?category=Mountain">
             <div><i class="fa-solid fa-mountain"></i></div>
             <p>Mountain</p>
+            </a>
         </div>
 
-        <div class="filter">
-            <div><i class="fa-solid fa-person-swimming"></i></i></div>
+        <div class="filter <%= activeCategory === 'Pools' ? 'active' : '' %>">
+            <a href="/listings?category=Pools">
+            <div><i class="fa-solid fa-person-swimming"></i></div>
             <p>Pools</p>
+            </a>
         </div>
 
-        <div class="filter">
+        <div class="filter <%= activeCategory === 'Castles' ? 'active' : '' %>">
+            <a href="/listings?category=Castles">
             <div><i class="fa-brands fa-fort-awesome"></i></div>
             <p>Castles</p>
+            </a>
         </div>
 
-        <div class="filter">
+        <div class="filter <%= activeCategory === 'Arctic' ? 'active' : '' %>">
+            <a href="/listings?category=Arctic">
             <div><i class="fa-solid fa-snowflake"></i></div>
             <p>Arctic</p>
+            </a>
         </div>
 
-        <div class="filter">
-            <div><i class="fa-solid fa-cow"></i></i></div>
+        <div class="filter <%= activeCategory === 'Farms' ? 'active' : '' %>">
+            <a href="/listings?category=Farms">
+            <div><i class="fa-solid fa-cow"></i></div>
             <p>Farms</p>
+            </a>
         </div>
 
-        <div class="filter">
+        <div class="filter <%= activeCategory === 'Camping' ? 'active' : '' %>">
+            <a href="/listings?category=Camping">
             <div><i class="fa-solid fa-campground"></i></div>
             <p>Camping</p>
+            </a>
         </div>
 
-            <div class="filter">
-            <div><i class="fa-solid fa-igloo"></i></i></div>
+        <div class="filter <%= activeCategory === 'Domes' ? 'active' : '' %>">
+            <a href="/listings?category=Domes">
+            <div><i class="fa-solid fa-igloo"></i></div>
             <p>Domes</p>
+            </a>
         </div>
 
-        <div class="filter">
+        <div class="filter <%= activeCategory === 'Boats' ? 'active' : '' %>">
+            <a href="/listings?category=Boats">
             <div><i class="fa-solid fa-ship"></i></div>
             <p>Boats</p>
+            </a>
         </div>
 
         <div class="tax-toggle">
@@ -104,6 +165,21 @@
 
     </div>
 
+        <% if(searchQuery) { %>
+        <p class="search-info">Showing results for: <span>"<%= searchQuery %>"</span> 
+            (<%= allListings.length %> <%= allListings.length === 1 ? 'result' : 'results' %>)
+            <a href="/listings" class="clear-filter">Clear search</a>
+        </p>
+        <% } %>
+
+        <% if(activeCategory) { %>
+        <p class="search-info">Filtered by: <span><%= activeCategory %></span> 
+            (<%= allListings.length %> <%= allListings.length === 1 ? 'listing' : 'listings' %>)
+            <a href="/listings" class="clear-filter">Clear filter</a>
+        </p>
+        <% } %>
+
+        <% if(allListings.length > 0) { %>
         <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
             <% for(let listing of allListings){ %>
                 <a href="/listings/<%=listing._id%>" class="listing-link">
@@ -122,12 +198,20 @@
                 </a>
                 <% } %>
         </div>
+        <% } else { %>
+        <div class="no-results">
+            <i class="fa-solid fa-magnifying-glass" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+            <h4>No listings found</h4>
+            <p>Try adjusting your search or filter to find what you're looking for.</p>
+            <a href="/listings" class="clear-filter">View all listings</a>
+        </div>
+        <% } %>
 
 <script>
+    // Tax toggle
     let taxSwitch = document.getElementById("switchCheckDefault");
     taxSwitch.addEventListener("click", ()=>{
         let taxInfo = document.getElementsByClassName("tax-info");
-        console.log(taxInfo);
         for(info of taxInfo){
             if(info.style.display != "inline"){
                 info.style.display = "inline";
@@ -136,5 +220,61 @@
                 info.style.display = "none";
             }
         }
-    })
+    });
+
+    // Live search - filter as you type
+    let searchInput = document.getElementById("searchInput");
+    let searchForm = document.getElementById("searchForm");
+    let listingCards = document.querySelectorAll(".listing-link");
+    let listingsRow = document.querySelector(".row.row-cols-lg-3");
+    let noResultsDiv = document.querySelector(".no-results");
+
+    if(searchInput && listingCards.length > 0){
+        // Prevent form submit on this page — live filter handles it
+        searchForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+        });
+
+        let debounceTimer;
+        searchInput.addEventListener("input", () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                let query = searchInput.value.toLowerCase().trim();
+                let visibleCount = 0;
+
+                listingCards.forEach((card) => {
+                    let cardText = card.textContent.toLowerCase();
+                    if(query === "" || cardText.includes(query)){
+                        card.style.display = "";
+                        visibleCount++;
+                    } else {
+                        card.style.display = "none";
+                    }
+                });
+
+                // Show/hide no results message
+                let dynamicNoResults = document.getElementById("dynamicNoResults");
+                if(visibleCount === 0 && query !== ""){
+                    if(!dynamicNoResults){
+                        dynamicNoResults = document.createElement("div");
+                        dynamicNoResults.id = "dynamicNoResults";
+                        dynamicNoResults.className = "no-results";
+                        dynamicNoResults.innerHTML = `
+                            <i class="fa-solid fa-magnifying-glass" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                            <h4>No listings found</h4>
+                            <p>No listings match "<strong>${searchInput.value}</strong>". Try a different search.</p>
+                        `;
+                        if(listingsRow){
+                            listingsRow.after(dynamicNoResults);
+                        }
+                    } else {
+                        dynamicNoResults.style.display = "block";
+                        dynamicNoResults.querySelector("p").innerHTML = `No listings match "<strong>${searchInput.value}</strong>". Try a different search.`;
+                    }
+                } else if(dynamicNoResults){
+                    dynamicNoResults.style.display = "none";
+                }
+            }, 200); // 200ms debounce
+        });
+    }
 </script>
